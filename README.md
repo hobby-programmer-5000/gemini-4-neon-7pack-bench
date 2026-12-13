@@ -109,6 +109,8 @@ Google GenAI Interactions API(`google-genai 3.3.0`), `models.generate_content()`
 
 유료 티어 `GEMINI_API_KEY` 환경 변수와 Python 3.11+ 환경이 필요합니다.
 
+모듈 01·01B·02·04·05·07은 모델이 작성한 Python 코드를 이 PC에서 그대로 실행해 채점합니다. 이 하위 프로세스에는 `GEMINI_API_KEY` 등 API 키 환경 변수를 넘기지 않지만 파일·네트워크 격리는 없으므로, 컨테이너나 VM처럼 분리된 환경에서 실행하기를 권장합니다.
+
 ```bash
 pip install -U google-genai numpy scipy matplotlib pydantic httpx
 ```

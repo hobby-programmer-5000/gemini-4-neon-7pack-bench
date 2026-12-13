@@ -23,6 +23,7 @@ from bench_core import (
     extract_python_code,
     extract_usage,
     get_client,
+    model_code_env,
     save_result,
 )
 
@@ -240,6 +241,7 @@ def grade_swe(code: str) -> dict[str, Any]:
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "-v", "test_swe.py"],
             cwd=tmpdir,
+            env=model_code_env(),
             capture_output=True,
             text=True,
             timeout=25,

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import ast
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -36,6 +35,7 @@ from bench_core import (
     extract_python_code,
     extract_usage,
     get_client,
+    model_code_env,
     save_result,
     sum_usage_costs,
 )
@@ -47,8 +47,8 @@ PATCHED_SERVICE_OUT = RESULTS_DIR / "patched_service_04.py"
 
 
 def run_security_suite(service_file: Path, fail_on_resource_warning: bool = False) -> dict[str, Any]:
-    env = os.environ.copy()
-    env["TARGET_SERVICE_FILE"] = str(service_file.resolve())
+    # The patched service is model-written: give it TARGET_SERVICE_FILE but not the parent's API keys.
+    env = model_code_env({"TARGET_SERVICE_FILE": str(service_file.resolve())})
     cmd = [sys.executable]
     if fail_on_resource_warning:
         cmd += ["-W", "error::ResourceWarning"]

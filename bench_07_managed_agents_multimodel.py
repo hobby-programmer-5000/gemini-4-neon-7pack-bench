@@ -28,6 +28,7 @@ from bench_core import (
     extract_python_code,
     extract_usage,
     get_client,
+    model_code_env,
     save_result,
     sum_usage_costs,
 )
@@ -129,6 +130,7 @@ def grade_pool_code(code: str) -> dict[str, Any]:
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "-v", "test_pool.py"],
             cwd=tmpdir,
+            env=model_code_env(),
             capture_output=True,
             text=True,
             timeout=20,

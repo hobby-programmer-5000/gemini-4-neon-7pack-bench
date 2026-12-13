@@ -24,6 +24,7 @@ from bench_core import (
     extract_python_code,
     extract_usage,
     get_client,
+    model_code_env,
     save_result,
 )
 
@@ -133,6 +134,7 @@ def grade_dp(code: str) -> bool:
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "test_dp.py"],
             cwd=tmpdir,
+            env=model_code_env(),
             capture_output=True,
             text=True,
             timeout=20,

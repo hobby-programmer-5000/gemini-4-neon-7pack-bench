@@ -8,6 +8,7 @@ and clean JSON result persistence.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field, asdict
@@ -22,6 +23,26 @@ ROOT_DIR = Path(__file__).resolve().parent
 FIXTURES_DIR = ROOT_DIR / "fixtures"
 RESULTS_DIR = ROOT_DIR / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+# Variables a child Python process needs to start and find its packages. Everything else
+# (GEMINI_API_KEY, cloud credentials, tokens) is kept out of processes that run model-written code.
+_MODEL_CODE_ENV_KEEP = frozenset({
+    "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "PATH",
+    "TEMP", "TMP", "TMPDIR", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "HOME",
+    "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUTF8", "PYTHONIOENCODING",
+})
+
+
+def model_code_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """Reduced environment for subprocesses that run model-written code.
+
+    It keeps API keys and other secrets in the parent's environment away from that code.
+    It is not a sandbox: the code still runs with the user's file and network access.
+    """
+    env = {k: v for k, v in os.environ.items() if k.upper() in _MODEL_CODE_ENV_KEEP}
+    if extra:
+        env.update(extra)
+    return env
 
 # Verified official pricing per 1M tokens (USD) from Gemini API pricing docs
 # Note: Carbon promo ($2/$10/$0.10) applies through 2026-11-30; standard ($4/$20/$0.20) from 2026-12-01.

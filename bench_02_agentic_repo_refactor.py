@@ -28,6 +28,7 @@ from bench_core import (
     extract_all_model_text,
     extract_usage,
     get_client,
+    model_code_env,
     save_result,
     sum_usage_costs,
 )
@@ -77,6 +78,12 @@ TOOLS = [
 
 
 class RepoToolSandbox:
+    """Tool dispatcher for the agent loop. Despite the name it is not an OS sandbox.
+
+    File tools are confined to repo_dir by _safe_path. run_tests executes whatever the model
+    wrote into the repo as an ordinary local process (reduced environment, no other isolation).
+    """
+
     def __init__(self, repo_dir: Path) -> None:
         self.repo_dir = repo_dir.resolve()
         self.read_hashes: dict[str, str] = {}
@@ -143,6 +150,7 @@ class RepoToolSandbox:
             proc = subprocess.run(
                 [sys.executable, "-m", "unittest", "-v", "test_ledger.py"],
                 cwd=str(self.repo_dir),
+                env=model_code_env(),
                 capture_output=True,
                 text=True,
                 timeout=20,
@@ -192,6 +200,7 @@ def run_benchmark() -> dict[str, Any]:
     baseline = subprocess.run(
         [sys.executable, "-m", "unittest", "-v", "test_ledger.py"],
         cwd=str(WORK_REPO),
+        env=model_code_env(),
         capture_output=True,
         text=True,
         timeout=20,
@@ -266,6 +275,7 @@ def run_benchmark() -> dict[str, Any]:
     post_test = subprocess.run(
         [sys.executable, "-m", "unittest", "-v", "test_ledger.py"],
         cwd=str(WORK_REPO),
+        env=model_code_env(),
         capture_output=True,
         text=True,
         timeout=20,
